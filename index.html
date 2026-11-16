@@ -18,9 +18,10 @@
     <header>
         <h1>PyWebWinUI3</h1>
         <p>Python 코드와 XAML 형식의 마크업으로 Windows 데스크톱 UI를 만드는 프레임워크</p>
-        <nav>
-            <ul>
-                <li><a href="#introduction">소개</a></li>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-controls="primary-nav-list" aria-expanded="false">메뉴 열기</button>
+        <nav aria-label="주요 메뉴">
+            <ul id="primary-nav-list">
+                <li><a href="#introduction" aria-current="location">소개</a></li>
                 <li><a href="#quick-guide">빠른 안내</a></li>
                 <li><a href="#usecases">활용</a></li>
                 <li><a href="#features">특징</a></li>
@@ -73,14 +74,24 @@
         </section>
         <section id="features">
             <h2>주요 기능</h2>
-            <ul>
-                <li><strong>XAML 페이지</strong> 화면 구조는 <code>Page</code>, <code>Box</code>, <code>Horizontal</code>, <code>Button</code> 같은 태그로 작성합니다.</li>
-                <li><strong><code>app.values</code></strong> Python에서 넣은 값을 <code>{user_name}</code>처럼 표시하고, Input이나 Switch에서 바뀐 값도 다시 받을 수 있습니다.</li>
-                <li><strong>이벤트</strong> 값 변경, 앱 준비, 창 닫기, 종료와 강조색 변경을 데코레이터로 처리합니다.</li>
-                <li><strong>메시지와 알림</strong> Python과 프런트엔드가 메시지를 주고받을 수 있고, <code>notice()</code>로 상태 알림을 표시할 수 있습니다.</li>
-                <li><strong>창 제어</strong> 최소화, 최대화, 복원, 항상 위 고정과 최소화 시작을 지원합니다.</li>
-                <li><strong>Windows 테마 연동</strong> 시스템의 라이트·다크 모드와 강조색 변경을 UI에 반영합니다.</li>
+            <p>관심 있는 범위를 선택해 관련 기능만 확인할 수 있습니다.</p>
+            <div class="feature-filters" role="group" aria-label="주요 기능 필터">
+                <button type="button" class="feature-filter is-active" data-feature-filter="all" aria-pressed="true">전체</button>
+                <button type="button" class="feature-filter" data-feature-filter="layout" aria-pressed="false">화면 구성</button>
+                <button type="button" class="feature-filter" data-feature-filter="data" aria-pressed="false">데이터·이벤트</button>
+                <button type="button" class="feature-filter" data-feature-filter="windows" aria-pressed="false">Windows 연동</button>
+                <button type="button" class="feature-filter" data-feature-filter="web" aria-pressed="false">웹 콘텐츠</button>
+            </div>
+            <p class="feature-result-count" id="feature-result-count" role="status" aria-live="polite">6개 기능을 표시하고 있습니다.</p>
+            <ul id="feature-list">
+                <li data-feature-category="layout"><strong>XAML 페이지</strong> 화면 구조는 <code>Page</code>, <code>Box</code>, <code>Horizontal</code>, <code>Button</code> 같은 태그로 작성합니다.</li>
+                <li data-feature-category="data"><strong><code>app.values</code></strong> Python에서 넣은 값을 <code>{user_name}</code>처럼 표시하고, Input이나 Switch에서 바뀐 값도 다시 받을 수 있습니다.</li>
+                <li data-feature-category="data"><strong>이벤트</strong> 값 변경, 앱 준비, 창 닫기, 종료와 강조색 변경을 데코레이터로 처리합니다.</li>
+                <li data-feature-category="data"><strong>메시지와 알림</strong> Python과 프런트엔드가 메시지를 주고받을 수 있고, <code>notice()</code>로 상태 알림을 표시할 수 있습니다.</li>
+                <li data-feature-category="windows"><strong>창 제어</strong> 최소화, 최대화, 복원, 항상 위 고정과 최소화 시작을 지원합니다.</li>
+                <li data-feature-category="windows"><strong>Windows 테마 연동</strong> 시스템의 라이트·다크 모드와 강조색 변경을 UI에 반영합니다.</li>
             </ul>
+            <p class="feature-empty" id="feature-empty" hidden></p>
         </section>
         <section id="components">
             <h2>컴포넌트</h2>

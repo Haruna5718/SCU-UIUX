@@ -78,9 +78,14 @@ nav a {
 }
 
 nav a:hover,
-nav a:focus-visible {
+nav a:focus-visible,
+nav a[aria-current="location"] {
     color: #ffffff;
     border-color: #69b6ea;
+}
+
+.nav-toggle {
+    display: none;
 }
 
 main {
@@ -233,6 +238,58 @@ main a:hover {
     display: block;
     margin-bottom: 7px;
     color: #1d3a50;
+}
+
+#features > p:first-of-type {
+    margin-bottom: 18px;
+}
+
+.feature-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.feature-filter {
+    min-width: 0;
+    padding: 8px 14px;
+    color: #3d4d5a;
+    background: #e8edf1;
+    border: 1px solid #d6dfe6;
+    border-radius: 999px;
+    font-size: 14px;
+}
+
+.feature-filter:hover {
+    color: #173a55;
+    background: #dce8f0;
+}
+
+.feature-filter.is-active {
+    color: #ffffff;
+    background: var(--blue-dark);
+    border-color: var(--blue-dark);
+}
+
+.feature-result-count {
+    margin: 14px 0 0;
+    color: #445463;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+#features li[hidden] {
+    display: none;
+}
+
+.feature-empty {
+    margin: 20px 0 0;
+    padding: 20px;
+    color: #53616e;
+    background: var(--soft);
+    border: 1px dashed #bdc8d2;
+    border-radius: 6px;
+    text-align: center;
 }
 
 #components > p:first-of-type {
@@ -822,14 +879,36 @@ footer small {
         font-size: 16px;
     }
 
+    .nav-toggle {
+        display: block;
+        width: 100%;
+        margin-top: 26px;
+        color: #ffffff;
+        background: #263a4c;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .nav-toggle:hover {
+        background: #304b62;
+    }
+
     nav {
-        margin-top: 28px;
-        padding-top: 16px;
+        margin-top: 12px;
+        padding-top: 0;
+        border-top: 0;
     }
 
     nav ul {
+        display: none;
         flex-direction: column;
         gap: 0;
+        padding: 8px 14px;
+        background: #203141;
+        border-radius: 6px;
+    }
+
+    nav ul.is-open {
+        display: flex;
     }
 
     nav a {
@@ -877,6 +956,15 @@ footer small {
 
     #features li {
         min-height: 0;
+    }
+
+    .feature-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .feature-filter {
+        width: 100%;
     }
 
     .flow-progress {

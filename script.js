@@ -13,6 +13,15 @@ const statusMessage = document.querySelector("#contact-status");
 const submitButton = document.querySelector("#contact-submit");
 const tabButtons = [...document.querySelectorAll("[role='tab']")];
 const tabPanels = [...document.querySelectorAll("[role='tabpanel']")];
+const navToggle = document.querySelector("#nav-toggle");
+const navList = document.querySelector("#primary-nav-list");
+const navLinks = [...navList.querySelectorAll("a[href^='#']")];
+const navSections = navLinks.map((link) => document.querySelector(link.hash)).filter(Boolean);
+const mobileMenu = window.matchMedia("(max-width: 768px)");
+const featureFilters = [...document.querySelectorAll("[data-feature-filter]")];
+const featureItems = [...document.querySelectorAll("#feature-list [data-feature-category]")];
+const featureResultCount = document.querySelector("#feature-result-count");
+const featureEmpty = document.querySelector("#feature-empty");
 let isSubmitting = false;
 
 const plannerForm = document.querySelector("#planner-form");
@@ -61,6 +70,62 @@ const focusRecommendations = {
     input: "Input, Select, Switch",
     action: "Button, Text, notice()"
 };
+
+function setMenuOpen(isOpen) {
+    navList.classList.toggle("is-open", mobileMenu.matches && isOpen);
+    navToggle.textContent = isOpen ? "메뉴 닫기" : "메뉴 열기";
+    navToggle.setAttribute("aria-expanded", String(mobileMenu.matches && isOpen));
+}
+
+function setCurrentNav(sectionId) {
+    navLinks.forEach((link) => {
+        if (link.hash === `#${sectionId}`) {
+            link.setAttribute("aria-current", "location");
+        } else {
+            link.removeAttribute("aria-current");
+        }
+    });
+}
+
+function updateCurrentNav(restorePosition = false) {
+    const currentSection = navSections.find((section) => `#${section.id}` === window.location.hash) || navSections[0];
+    setCurrentNav(currentSection.id);
+    if (restorePosition && window.location.hash) {
+        currentSection.scrollIntoView({ behavior: "instant" });
+    }
+}
+
+function restoreCurrentNav() {
+    requestAnimationFrame(() => updateCurrentNav(true));
+}
+
+function filterFeatures(selectedFilter) {
+    const selectedButton = featureFilters.find((button) => button.dataset.featureFilter === selectedFilter);
+    const filterLabel = selectedButton?.textContent.trim() || "선택한";
+
+    featureFilters.forEach((button) => {
+        const isSelected = button === selectedButton;
+        button.classList.toggle("is-active", isSelected);
+        button.setAttribute("aria-pressed", String(isSelected));
+    });
+
+    const visibleItems = featureItems.filter((item) => {
+        const isVisible = selectedFilter === "all" || item.dataset.featureCategory === selectedFilter;
+        item.hidden = !isVisible;
+        return isVisible;
+    });
+
+    featureResultCount.textContent = `${visibleItems.length}개 기능을 표시하고 있습니다.`;
+    if (featureItems.length === 0) {
+        featureEmpty.textContent = "등록된 기능이 아직 없습니다.";
+        featureEmpty.hidden = false;
+    } else if (visibleItems.length === 0) {
+        featureEmpty.textContent = `${filterLabel} 조건에 맞는 기능이 없습니다. 다른 필터를 선택해 주세요.`;
+        featureEmpty.hidden = false;
+    } else {
+        featureEmpty.hidden = true;
+    }
+}
 
 function setFormState(message = "", type = "") {
     statusMessage.textContent = message;
@@ -389,3 +454,27 @@ tabButtons.forEach((button, index) => {
         tabButtons[nextIndex].focus();
     });
 });
+
+navToggle.addEventListener("click", () => {
+    setMenuOpen(navToggle.getAttribute("aria-expanded") !== "true");
+});
+
+navLinks.forEach((link) => {
+    link.addEventListener("click", () => {
+        setCurrentNav(link.hash.slice(1));
+        setMenuOpen(false);
+    });
+});
+
+featureFilters.forEach((button) => {
+    button.addEventListener("click", () => filterFeatures(button.dataset.featureFilter));
+});
+
+window.addEventListener("hashchange", () => updateCurrentNav());
+window.addEventListener("popstate", restoreCurrentNav);
+window.addEventListener("load", restoreCurrentNav);
+mobileMenu.addEventListener("change", () => setMenuOpen(false));
+
+setMenuOpen(false);
+filterFeatures("all");
+updateCurrentNav();
