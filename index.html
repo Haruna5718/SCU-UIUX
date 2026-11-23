@@ -15,6 +15,7 @@
         완료 조건: 프로젝트에 맞는 시작 구성이 표시되고 구현 준비 항목을 모두 확인한다.
         정보 순서: 서비스 이름과 한 줄 소개 → 서비스 소개 → 빠른 안내 → 활용 예시 → 주요 기능 → 컴포넌트 → 사용법 → 시작 도우미 → 실제 제작 사례 → 문의
     -->
+    <a class="skip-link" href="#main-content">본문 바로가기</a>
     <header>
         <h1>PyWebWinUI3</h1>
         <p>Python 코드와 XAML 형식의 마크업으로 Windows 데스크톱 UI를 만드는 프레임워크</p>
@@ -33,7 +34,7 @@
             </ul>
         </nav>
     </header>
-    <main>
+    <main id="main-content" tabindex="-1">
         <section id="introduction">
             <h2>Python에서 간편하게 만드는 WinUI 스타일 UI</h2>
             <p>PyWebWinUI3는 Python 프로그램에 Windows용 GUI를 붙이기 위한 프레임워크입니다. 화면은 XAML과 비슷한 형식으로 작성하고, 상태와 이벤트는 Python 코드에서 처리합니다.</p>
@@ -70,7 +71,7 @@
                 <li>Python으로 만든 기능에 GUI를 붙여 보는 프로토타입</li>
             </ul>
             <p>실제 구성은 저장소의 <code>example/</code> 폴더에 있는 Python 코드와 Dashboard, Settings, Test XAML 페이지에서 확인할 수 있습니다.</p>
-            <p><a href="https://github.com/Haruna5718/PyWebWinUI3" target="_blank" rel="noopener noreferrer">GitHub에서 소스와 예제 보기</a></p>
+            <p><a href="https://github.com/Haruna5718/PyWebWinUI3" target="_blank" rel="noopener noreferrer">GitHub에서 소스와 예제 보기<span class="visually-hidden">(새 창에서 열림)</span></a></p>
         </section>
         <section id="features">
             <h2>주요 기능</h2>
@@ -169,11 +170,11 @@ app.start()</code></pre>
                     <div class="planner-grid">
                         <div class="form-wide">
                             <label for="planner-name">프로젝트 이름</label>
-                            <input type="text" id="planner-name" name="project-name" placeholder="예: 작업 현황 도구" required>
+                            <input type="text" id="planner-name" name="project-name" placeholder="예: 작업 현황 도구" aria-errormessage="planner-status" required>
                         </div>
                         <div>
                             <label for="planner-purpose">앱의 주된 목적</label>
-                            <select id="planner-purpose" name="purpose" required>
+                            <select id="planner-purpose" name="purpose" aria-errormessage="planner-status" required>
                                 <option value="">목적을 선택해 주세요</option>
                                 <option value="dashboard">상태와 진행률 확인</option>
                                 <option value="settings">옵션과 설정 관리</option>
@@ -182,14 +183,14 @@ app.start()</code></pre>
                         </div>
                         <div>
                             <label for="planner-focus">가장 필요한 기능</label>
-                            <select id="planner-focus" name="focus" required>
+                            <select id="planner-focus" name="focus" aria-errormessage="planner-status" required>
                                 <option value="">기능을 선택해 주세요</option>
                                 <option value="status">상태와 진행률 표시</option>
                                 <option value="input">사용자 입력과 선택</option>
                                 <option value="action">작업 실행과 결과 안내</option>
                             </select>
                         </div>
-                        <p id="planner-status" class="form-status" role="status" aria-live="polite"></p>
+                        <p id="planner-status" class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
                     </div>
                     <div class="flow-actions">
                         <button type="button" class="button-secondary" id="planner-to-start">이전</button>
@@ -268,7 +269,7 @@ app.start()</code></pre>
                 <img src="image.png" alt="VRCUtil 대시보드에서 설치된 모듈과 OSC 포트, 주요 기능의 동작 상태를 보여주는 화면">
                 <figcaption>대시보드에서 설치된 모듈과 OSC 포트, 주요 기능의 동작 상태를 한눈에 확인할 수 있습니다.</figcaption>
             </figure>
-            <p class="preview-link"><a href="https://github.com/Haruna5718/VRCUtil" target="_blank" rel="noopener noreferrer">VRCUtil GitHub 저장소 보기</a></p>
+            <p class="preview-link"><a href="https://github.com/Haruna5718/VRCUtil" target="_blank" rel="noopener noreferrer">VRCUtil GitHub 저장소 보기<span class="visually-hidden">(새 창에서 열림)</span></a></p>
         </section>
         <section id="contact">
             <h2>문의</h2>
@@ -276,17 +277,17 @@ app.start()</code></pre>
             <form id="contact-form" novalidate>
                 <div>
                     <label for="contact-name">이름</label>
-                    <input type="text" id="contact-name" name="name" autocomplete="name" aria-describedby="contact-name-guide" required>
+                    <input type="text" id="contact-name" name="name" autocomplete="name" aria-describedby="contact-name-guide" aria-errormessage="contact-status" required>
                     <small id="contact-name-guide" class="field-note">문의 답변에 표시할 이름을 입력해 주세요.</small>
                 </div>
                 <div>
                     <label for="contact-email">이메일</label>
-                    <input type="email" id="contact-email" name="email" autocomplete="email" aria-describedby="contact-email-guide" required>
+                    <input type="email" id="contact-email" name="email" autocomplete="email" aria-describedby="contact-email-guide" aria-errormessage="contact-status" required>
                     <small id="contact-email-guide" class="field-note">답변받을 이메일 주소를 입력해 주세요.</small>
                 </div>
                 <div class="form-wide">
                     <label for="contact-type">문의 유형</label>
-                    <select id="contact-type" name="type" aria-describedby="contact-type-guide" required>
+                    <select id="contact-type" name="type" aria-describedby="contact-type-guide" aria-errormessage="contact-status" required>
                         <option value="">문의 유형을 선택해 주세요</option>
                         <option value="usage">설치와 사용 방법</option>
                         <option value="bug">오류와 문제 상황</option>
@@ -296,22 +297,22 @@ app.start()</code></pre>
                 </div>
                 <div class="form-wide">
                     <label for="contact-message">문의 내용</label>
-                    <textarea id="contact-message" name="message" rows="5" minlength="10" aria-describedby="message-count" required></textarea>
+                    <textarea id="contact-message" name="message" rows="5" minlength="10" aria-describedby="message-count" aria-errormessage="contact-status" required></textarea>
                     <small id="message-count" class="field-count" aria-live="polite">0자 입력 · 최소 10자</small>
                 </div>
                 <div class="form-wide checkbox-field">
                     <label class="checkbox-option" for="contact-code-help">
-                        <input type="checkbox" id="contact-code-help" name="code-help" aria-controls="contact-code-fields" aria-expanded="false">
+                        <input type="checkbox" id="contact-code-help" name="code-help" aria-controls="contact-code-fields" aria-describedby="contact-code-help-guide" aria-expanded="false">
                         <span>코드나 오류 메시지를 함께 검토받고 싶어요</span>
                     </label>
-                    <small class="field-note">선택하면 검토할 내용을 입력하는 영역이 표시됩니다.</small>
+                    <small id="contact-code-help-guide" class="field-note">선택하면 검토할 내용을 입력하는 영역이 표시됩니다.</small>
                 </div>
                 <div id="contact-code-fields" class="form-wide conditional-field" hidden>
                     <label for="contact-code">검토할 코드 또는 오류 메시지</label>
-                    <textarea id="contact-code" name="code" rows="4" minlength="10" aria-describedby="contact-code-count" disabled></textarea>
+                    <textarea id="contact-code" name="code" rows="4" minlength="10" aria-describedby="contact-code-count" aria-errormessage="contact-status" disabled></textarea>
                     <small id="contact-code-count" class="field-count" aria-live="polite">0자 입력 · 최소 10자</small>
                 </div>
-                <p id="contact-status" class="form-status" role="status" aria-live="polite"></p>
+                <p id="contact-status" class="form-status" role="status" aria-live="polite" aria-atomic="true"></p>
                 <button type="submit" id="contact-submit">문의 보내기</button>
             </form>
         </section>

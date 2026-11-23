@@ -128,7 +128,8 @@ function filterFeatures(selectedFilter) {
 }
 
 function setFormState(message = "", type = "") {
-    statusMessage.textContent = message;
+    const prefix = { pending: "처리 중: ", success: "완료: ", error: "오류: " }[type] || "";
+    statusMessage.textContent = message ? `${prefix}${message}` : "";
     statusMessage.className = `form-status${type ? ` is-${type}` : ""}`;
     submitButton.textContent = type === "pending" ? "전송 중..." : type === "success" ? "전송 완료" : type === "error" ? "입력 다시 확인" : "문의 보내기";
     submitButton.disabled = type === "pending" || type === "success";
@@ -170,6 +171,7 @@ function toggleCodeFields() {
 
     codeFields.hidden = !isVisible;
     codeInput.disabled = !isVisible;
+    codeInput.required = isVisible;
     codeHelpCheckbox.setAttribute("aria-expanded", String(isVisible));
     if (!isVisible) {
         codeInput.removeAttribute("aria-invalid");
@@ -258,8 +260,13 @@ typeSelect.addEventListener("change", updateTypeGuide);
 codeHelpCheckbox.addEventListener("change", toggleCodeFields);
 
 function setPlannerStatus(message = "") {
-    plannerStatus.textContent = message;
+    plannerStatus.textContent = message ? `오류: ${message}` : "";
     plannerStatus.className = `form-status${message ? " is-error" : ""}`;
+}
+
+function clearPlannerErrors() {
+    plannerForm.querySelectorAll("[aria-invalid='true']").forEach((field) => field.removeAttribute("aria-invalid"));
+    setPlannerStatus();
 }
 
 function showPlannerStep(step) {
@@ -316,9 +323,11 @@ function updatePlannerSummary(values) {
 }
 
 function handlePlannerConfirm() {
+    clearPlannerErrors();
     const result = validatePlanner();
 
     if (result.field) {
+        result.field.setAttribute("aria-invalid", "true");
         setPlannerStatus(result.message);
         result.field.focus();
         return;
@@ -331,9 +340,11 @@ function handlePlannerConfirm() {
 
 function handlePlannerSubmit(event) {
     event.preventDefault();
+    clearPlannerErrors();
     const result = validatePlanner();
 
     if (result.field) {
+        result.field.setAttribute("aria-invalid", "true");
         showPlannerStep(2);
         setPlannerStatus(result.message);
         result.field.focus();
@@ -348,7 +359,8 @@ function handlePlannerSubmit(event) {
 }
 
 function setChecklistStatus(message, type = "") {
-    checklistStatus.textContent = message;
+    const prefix = type === "error" ? "오류: " : type === "success" ? "완료: " : "";
+    checklistStatus.textContent = message ? `${prefix}${message}` : "";
     checklistStatus.className = `form-status${type ? ` is-${type}` : ""}`;
 }
 
@@ -402,7 +414,7 @@ function resetChecklist() {
 
 function restartPlanner() {
     plannerForm.reset();
-    setPlannerStatus();
+    clearPlannerErrors();
     resetChecklist();
     Object.values(plannerSummary).forEach((field) => {
         field.textContent = "-";
@@ -415,12 +427,12 @@ function restartPlanner() {
 
 document.querySelector("#planner-start").addEventListener("click", () => showPlannerStep(2));
 document.querySelector("#planner-to-start").addEventListener("click", () => {
-    setPlannerStatus();
+    clearPlannerErrors();
     showPlannerStep(1);
 });
 document.querySelector("#planner-to-confirm").addEventListener("click", handlePlannerConfirm);
 document.querySelector("#planner-edit").addEventListener("click", () => {
-    setPlannerStatus();
+    clearPlannerErrors();
     showPlannerStep(2);
 });
 document.querySelector("#planner-open-checklist").addEventListener("click", openChecklist);
@@ -430,8 +442,8 @@ document.querySelector("#planner-restart").addEventListener("click", restartPlan
 document.querySelector("#planner-restart-from-checklist").addEventListener("click", restartPlanner);
 checklistItems.forEach((item) => item.addEventListener("change", updateChecklist));
 plannerForm.addEventListener("submit", handlePlannerSubmit);
-plannerForm.addEventListener("input", () => setPlannerStatus());
-plannerForm.addEventListener("change", () => setPlannerStatus());
+plannerForm.addEventListener("input", clearPlannerErrors);
+plannerForm.addEventListener("change", clearPlannerErrors);
 
 tabButtons.forEach((button, index) => {
     button.addEventListener("click", () => selectTab(button));
