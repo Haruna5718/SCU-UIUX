@@ -102,6 +102,41 @@
             <p><strong>콘텐츠와 상태:</strong> Image, Webview, Progressbar</p>
             <p><strong>조건과 반복:</strong> If, Match, Repeat *</p>
             <p>* <code>If</code>와 <code>Match</code>는 상태에 따라 다른 자식 요소를 보여주고, <code>Repeat</code>는 지정한 데이터나 횟수에 맞춰 자식 요소를 반복해서 렌더링합니다.</p>
+            <div class="component-examples">
+                <div class="component-example">
+                    <h3>자주 묻는 내용</h3>
+                    <p>질문을 선택하면 답변이 펼쳐집니다.</p>
+                    <div class="component-accordion-group">
+                        <details class="component-accordion" name="framework-faq">
+                            <summary>화면을 만들 때 프런트엔드 설정이 필요한가요?<span class="accordion-indicator" aria-hidden="true"></span></summary>
+                            <p>필요하지 않습니다. 빌드된 화면이 패키지에 포함되어 있어 Python 프로젝트에서 바로 사용할 수 있습니다.</p>
+                        </details>
+                        <details class="component-accordion" name="framework-faq">
+                            <summary>Python에서 화면의 값을 바꿀 수 있나요?<span class="accordion-indicator" aria-hidden="true"></span></summary>
+                            <p><code>app.values</code>에 값을 넣거나 이벤트를 연결해 화면 상태를 업데이트할 수 있습니다.</p>
+                        </details>
+                    </div>
+                </div>
+                <div class="component-example component-example-card">
+                    <h3>설치 전에 확인하기</h3>
+                    <p>지원 환경과 설치 방법을 한곳에서 확인할 수 있습니다.</p>
+                    <button type="button" aria-haspopup="dialog" aria-controls="environment-dialog" data-dialog-open="environment-dialog">설치 전 준비 확인</button>
+                </div>
+            </div>
+            <dialog class="component-dialog" id="environment-dialog" aria-labelledby="environment-dialog-title" aria-describedby="environment-dialog-description">
+                <div class="component-dialog-header">
+                    <h3 id="environment-dialog-title">PyWebWinUI3 설치 전 확인</h3>
+                    <button type="button" class="button-secondary" data-dialog-close aria-label="설치 안내 닫기">닫기</button>
+                </div>
+                <p id="environment-dialog-description">설치와 시작 전에 다음 항목을 확인해 주세요.</p>
+                <ul>
+                    <li>Windows 환경에서 사용할 수 있습니다.</li>
+                    <li>Python 3.10 이상을 준비합니다.</li>
+                    <li><code>pip install PyWebWinUI3</code>로 설치합니다.</li>
+                    <li>별도의 프런트엔드 빌드 설정은 필요하지 않습니다.</li>
+                </ul>
+                <button type="button" data-dialog-close>확인하고 닫기</button>
+            </dialog>
         </section>
         <section id="usage">
             <h2>설치와 기본 예제</h2>

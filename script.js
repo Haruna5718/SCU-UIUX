@@ -482,6 +482,28 @@ featureFilters.forEach((button) => {
     button.addEventListener("click", () => filterFeatures(button.dataset.featureFilter));
 });
 
+document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) {
+        return;
+    }
+
+    const opener = event.target.closest("[data-dialog-open]");
+    if (opener) {
+        document.getElementById(opener.dataset.dialogOpen)?.showModal();
+        return;
+    }
+
+    event.target.closest("[data-dialog-close]")?.closest("dialog")?.close();
+});
+
+document.querySelectorAll("dialog").forEach((dialog) => {
+    dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) {
+            dialog.close();
+        }
+    });
+});
+
 window.addEventListener("hashchange", () => updateCurrentNav());
 window.addEventListener("popstate", restoreCurrentNav);
 window.addEventListener("load", restoreCurrentNav);
