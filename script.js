@@ -547,6 +547,7 @@ function completeChecklist() {
         checklistSuccess.hidden = false;
         document.querySelector("#checklist-success-message").textContent = `${values.name}의 추천 결과를 저장했습니다.`;
         setChecklistStatus(draftCleared ? "저장 완료: 추천 결과를 목록에 추가했습니다." : "저장 완료: 임시 작성 내용을 지우지 못했습니다. 새로 시작하면 다시 초기화됩니다.", draftCleared ? "success" : "error");
+        savedProjectFilter.value = values.purpose;
         renderSavedProjects();
     }, 250);
 }
