@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PyWebWinUI3 소개</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="style.css?v=13">
+    <script src="script.js?v=13" defer></script>
 </head>
 <body>
     <!--
@@ -184,6 +184,7 @@ app.start()</code></pre>
         <section id="planner">
             <h2>프로젝트 시작 도우미</h2>
             <p>만들 앱의 목적과 필요한 기능을 선택하면 PyWebWinUI3에서 사용할 첫 페이지와 컴포넌트를 추천합니다.</p>
+            <p id="planner-draft-status" class="form-status" role="status" aria-live="polite">입력과 진행 단계는 이 탭에 임시 저장됩니다.</p>
             <ol class="flow-progress" aria-label="프로젝트 시작 구성 진행 단계">
                 <li class="is-active" data-planner-step="1" aria-current="step"><span>1</span> 시작</li>
                 <li data-planner-step="2"><span>2</span> 입력</li>
@@ -295,6 +296,22 @@ app.start()</code></pre>
                     <p>추천 페이지와 컴포넌트를 기준으로 구현을 시작할 수 있습니다.</p>
                     <button type="button" id="planner-restart-from-checklist">새 구성 만들기</button>
                 </div>
+            </div>
+            <div class="saved-projects" aria-labelledby="saved-projects-heading">
+                <h3 id="saved-projects-heading">저장한 추천 결과</h3>
+                <p>준비 완료한 추천 구성을 다시 확인할 수 있습니다.</p>
+                <div class="saved-project-controls">
+                    <label for="saved-project-filter">목적별로 보기</label>
+                    <select id="saved-project-filter">
+                        <option value="all">전체 목적</option>
+                        <option value="dashboard">상태와 진행률 확인</option>
+                        <option value="settings">옵션과 설정 관리</option>
+                        <option value="automation">반복 작업 실행</option>
+                    </select>
+                    <p id="saved-project-count" role="status" aria-live="polite"></p>
+                </div>
+                <ul id="saved-project-list" class="saved-project-list"></ul>
+                <p id="saved-project-empty" class="saved-project-empty" role="status" aria-live="polite" hidden></p>
             </div>
         </section>
         <section id="preview">

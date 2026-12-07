@@ -29,6 +29,7 @@ const plannerName = document.querySelector("#planner-name");
 const plannerPurpose = document.querySelector("#planner-purpose");
 const plannerFocus = document.querySelector("#planner-focus");
 const plannerStatus = document.querySelector("#planner-status");
+const plannerDraftStatus = document.querySelector("#planner-draft-status");
 const plannerStartStep = document.querySelector("#planner-start-step");
 const plannerInputStep = document.querySelector("#planner-input-step");
 const plannerConfirmStep = document.querySelector("#planner-confirm-step");
@@ -52,6 +53,14 @@ const checklistStatus = document.querySelector("#checklist-status");
 const checklistCompleteButton = document.querySelector("#checklist-complete");
 const checklistWork = document.querySelector("#checklist-work");
 const checklistSuccess = document.querySelector("#checklist-success");
+const savedProjectFilter = document.querySelector("#saved-project-filter");
+const savedProjectCount = document.querySelector("#saved-project-count");
+const savedProjectList = document.querySelector("#saved-project-list");
+const savedProjectEmpty = document.querySelector("#saved-project-empty");
+const plannerDraftKey = "pywebwinui3-planner-draft-v1";
+const savedProjectsKey = "pywebwinui3-project-results-v1";
+let plannerCurrentStep = 1;
+let isSavingProject = false;
 
 const typeGuides = {
     usage: "사용 중인 Python 버전과 진행한 단계를 함께 적어 주세요.",
@@ -264,6 +273,43 @@ function setPlannerStatus(message = "") {
     plannerStatus.className = `form-status${message ? " is-error" : ""}`;
 }
 
+function persistPlannerDraft() {
+    const draft = {
+        step: plannerCurrentStep,
+        name: plannerName.value,
+        purpose: plannerPurpose.value,
+        focus: plannerFocus.value,
+        checklist: checklistItems.map((item) => item.checked),
+        invalidFields: [...plannerForm.querySelectorAll("[aria-invalid='true']")].map((field) => field.id),
+        plannerStatus: { text: plannerStatus.textContent, className: plannerStatus.className },
+        checklistStatus: { text: checklistStatus.textContent, className: checklistStatus.className }
+    };
+
+    try {
+        sessionStorage.setItem(plannerDraftKey, JSON.stringify(draft));
+        plannerDraftStatus.textContent = "임시 저장됨 · 새로고침하면 이 단계부터 이어서 작성할 수 있습니다.";
+        plannerDraftStatus.className = "form-status is-success";
+        return true;
+    } catch {
+        plannerDraftStatus.textContent = "브라우저 임시 저장에 실패했습니다. 새로고침 뒤 작성 내용이 복구되지 않을 수 있습니다.";
+        plannerDraftStatus.className = "form-status is-error";
+        return false;
+    }
+}
+
+function clearPlannerDraft() {
+    try {
+        sessionStorage.removeItem(plannerDraftKey);
+        plannerDraftStatus.textContent = "임시 작성 내용을 초기화했습니다.";
+        plannerDraftStatus.className = "form-status is-success";
+        return true;
+    } catch {
+        plannerDraftStatus.textContent = "임시 작성 내용을 지우지 못했습니다. 브라우저 저장 설정을 확인해 주세요.";
+        plannerDraftStatus.className = "form-status is-error";
+        return false;
+    }
+}
+
 function clearPlannerErrors() {
     plannerForm.querySelectorAll("[aria-invalid='true']").forEach((field) => field.removeAttribute("aria-invalid"));
     setPlannerStatus();
@@ -271,6 +317,7 @@ function clearPlannerErrors() {
 
 function showPlannerStep(step) {
     const panels = { 1: plannerStartStep, 2: plannerInputStep, 3: plannerConfirmStep, 4: plannerCompleteStep, 5: plannerChecklistStep };
+    plannerCurrentStep = step;
 
     plannerStartStep.hidden = step !== 1;
     plannerForm.hidden = step !== 2 && step !== 3;
@@ -322,6 +369,13 @@ function updatePlannerSummary(values) {
     plannerSummary.focus.textContent = values.focusLabel;
 }
 
+function updatePlannerRecommendation(values) {
+    const purpose = purposeRecommendations[values.purpose];
+    plannerResult.message.textContent = `${values.name}의 시작 구성을 만들었습니다.`;
+    plannerResult.page.textContent = purpose.page;
+    plannerResult.components.textContent = `${purpose.components}, ${focusRecommendations[values.focus]}`;
+}
+
 function handlePlannerConfirm() {
     clearPlannerErrors();
     const result = validatePlanner();
@@ -330,12 +384,14 @@ function handlePlannerConfirm() {
         result.field.setAttribute("aria-invalid", "true");
         setPlannerStatus(result.message);
         result.field.focus();
+        persistPlannerDraft();
         return;
     }
 
     updatePlannerSummary(result.values);
     setPlannerStatus();
     showPlannerStep(3);
+    persistPlannerDraft();
 }
 
 function handlePlannerSubmit(event) {
@@ -348,14 +404,13 @@ function handlePlannerSubmit(event) {
         showPlannerStep(2);
         setPlannerStatus(result.message);
         result.field.focus();
+        persistPlannerDraft();
         return;
     }
 
-    const purpose = purposeRecommendations[result.values.purpose];
-    plannerResult.message.textContent = `${result.values.name}의 시작 구성을 만들었습니다.`;
-    plannerResult.page.textContent = purpose.page;
-    plannerResult.components.textContent = `${purpose.components}, ${focusRecommendations[result.values.focus]}`;
+    updatePlannerRecommendation(result.values);
     showPlannerStep(4);
+    persistPlannerDraft();
 }
 
 function setChecklistStatus(message, type = "") {
@@ -370,7 +425,7 @@ function updateChecklist() {
 
     checklistProgress.value = completed;
     checklistProgressText.textContent = `${completed}/${checklistItems.length} 완료`;
-    checklistCompleteButton.disabled = remaining > 0;
+    checklistCompleteButton.disabled = remaining > 0 || isSavingProject;
 
     if (completed === 0) {
         setChecklistStatus("완료한 준비 항목을 하나씩 선택해 주세요.");
@@ -390,17 +445,110 @@ function openChecklist() {
     document.querySelector("#checklist-register-task").textContent = `addPage(\"${page}\")로 페이지 등록하기`;
     updateChecklist();
     showPlannerStep(5);
+    persistPlannerDraft();
+}
+
+function getSavedProjects() {
+    const stored = localStorage.getItem(savedProjectsKey);
+    if (!stored) {
+        return [];
+    }
+
+    const parsed = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed : [];
+}
+
+function renderSavedProjects() {
+    savedProjectList.replaceChildren();
+
+    try {
+        const allProjects = getSavedProjects();
+        const filter = savedProjectFilter.value;
+        const projects = allProjects.filter((project) => filter === "all" || project.purpose === filter);
+
+        savedProjectCount.textContent = `${projects.length}개 추천 결과를 표시하고 있습니다.`;
+        savedProjectEmpty.hidden = projects.length > 0;
+        if (allProjects.length === 0) {
+            savedProjectEmpty.textContent = "저장한 추천 결과가 아직 없습니다. 프로젝트 구성을 완료하면 여기에 표시됩니다.";
+        } else if (projects.length === 0) {
+            savedProjectEmpty.textContent = "선택한 목적의 추천 결과가 없습니다. 다른 목적을 선택해 주세요.";
+        }
+
+        projects.forEach((project) => {
+            const item = document.createElement("li");
+            const title = document.createElement("h4");
+            const details = document.createElement("p");
+            const page = document.createElement("p");
+            title.textContent = project.name;
+            details.textContent = `${project.purposeLabel} · ${project.focusLabel}`;
+            page.textContent = `추천 페이지: ${project.page} · 컴포넌트: ${project.components}`;
+            item.append(title, details, page);
+            savedProjectList.append(item);
+        });
+    } catch {
+        savedProjectCount.textContent = "저장 결과를 확인할 수 없습니다.";
+        savedProjectEmpty.textContent = "브라우저 저장 데이터에 문제가 있습니다. 저장 공간을 확인한 뒤 새로고침해 주세요.";
+        savedProjectEmpty.hidden = false;
+    }
+}
+
+function saveCompletedProject(values) {
+    const purpose = purposeRecommendations[values.purpose];
+    const project = {
+        name: values.name,
+        purpose: values.purpose,
+        purposeLabel: values.purposeLabel,
+        focusLabel: values.focusLabel,
+        page: purpose.page,
+        components: `${purpose.components}, ${focusRecommendations[values.focus]}`,
+        savedAt: new Date().toISOString()
+    };
+
+    try {
+        const projects = getSavedProjects();
+        localStorage.setItem(savedProjectsKey, JSON.stringify([project, ...projects]));
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 function completeChecklist() {
+    if (isSavingProject) {
+        return;
+    }
     if (checklistItems.some((item) => !item.checked)) {
         setChecklistStatus("남은 준비 항목을 모두 선택해 주세요.", "error");
+        persistPlannerDraft();
         return;
     }
 
-    checklistWork.hidden = true;
-    checklistSuccess.hidden = false;
-    document.querySelector("#checklist-success-message").textContent = `${getPlannerValues().name}의 구현 준비를 모두 확인했습니다.`;
+    isSavingProject = true;
+    checklistCompleteButton.disabled = true;
+    checklistCompleteButton.textContent = "저장 중…";
+    setChecklistStatus("추천 결과를 저장하고 있습니다.", "pending");
+    persistPlannerDraft();
+
+    window.setTimeout(() => {
+        const values = getPlannerValues();
+        if (!saveCompletedProject(values)) {
+            isSavingProject = false;
+            checklistCompleteButton.textContent = "준비 완료";
+            updateChecklist();
+            setChecklistStatus("저장에 실패했습니다. 입력과 체크 상태는 유지되니 브라우저 저장 공간을 확인하고 다시 시도해 주세요.", "error");
+            persistPlannerDraft();
+            return;
+        }
+
+        const draftCleared = clearPlannerDraft();
+        isSavingProject = false;
+        checklistCompleteButton.textContent = "준비 완료";
+        checklistWork.hidden = true;
+        checklistSuccess.hidden = false;
+        document.querySelector("#checklist-success-message").textContent = `${values.name}의 추천 결과를 저장했습니다.`;
+        setChecklistStatus(draftCleared ? "저장 완료: 추천 결과를 목록에 추가했습니다." : "저장 완료: 임시 작성 내용을 지우지 못했습니다. 새로 시작하면 다시 초기화됩니다.", draftCleared ? "success" : "error");
+        renderSavedProjects();
+    }, 250);
 }
 
 function resetChecklist() {
@@ -413,6 +561,7 @@ function resetChecklist() {
 }
 
 function restartPlanner() {
+    const draftCleared = clearPlannerDraft();
     plannerForm.reset();
     clearPlannerErrors();
     resetChecklist();
@@ -423,27 +572,108 @@ function restartPlanner() {
         field.textContent = "";
     });
     showPlannerStep(1);
+    if (!draftCleared) {
+        setPlannerStatus("임시 작성 내용을 초기화하지 못했습니다. 브라우저 저장 설정을 확인해 주세요.");
+    }
 }
 
-document.querySelector("#planner-start").addEventListener("click", () => showPlannerStep(2));
+function restorePlannerDraft() {
+    let draft;
+    try {
+        draft = JSON.parse(sessionStorage.getItem(plannerDraftKey) || "null");
+    } catch {
+        clearPlannerDraft();
+        return;
+    }
+    if (!draft || typeof draft !== "object") {
+        return;
+    }
+
+    plannerName.value = typeof draft.name === "string" ? draft.name : "";
+    plannerPurpose.value = purposeRecommendations[draft.purpose] ? draft.purpose : "";
+    plannerFocus.value = focusRecommendations[draft.focus] ? draft.focus : "";
+    if (Array.isArray(draft.checklist)) {
+        checklistItems.forEach((item, index) => {
+            item.checked = draft.checklist[index] === true;
+        });
+    }
+
+    const hasValidValues = plannerName.value.trim() && plannerPurpose.value && plannerFocus.value;
+    let step = Number.isInteger(draft.step) && draft.step >= 1 && draft.step <= 5 ? draft.step : 1;
+    if (step >= 3 && !hasValidValues) {
+        step = 2;
+    }
+    if (hasValidValues) {
+        const values = getPlannerValues();
+        updatePlannerSummary(values);
+        if (step >= 4) {
+            updatePlannerRecommendation(values);
+        }
+        if (step >= 5) {
+            const page = purposeRecommendations[values.purpose].page;
+            document.querySelector("#checklist-project-name").textContent = values.name;
+            document.querySelector("#checklist-page-task").textContent = `${page} 파일 만들기`;
+            document.querySelector("#checklist-register-task").textContent = `addPage(\"${page}\")로 페이지 등록하기`;
+        }
+    }
+
+    updateChecklist();
+    showPlannerStep(step);
+    plannerDraftStatus.textContent = "새로고침 뒤 작성 상태를 복구했습니다.";
+    plannerDraftStatus.className = "form-status is-success";
+    (draft.invalidFields || []).forEach((id) => {
+        const field = document.getElementById(id);
+        if (field && plannerForm.contains(field)) {
+            field.setAttribute("aria-invalid", "true");
+        }
+    });
+    if (draft.plannerStatus && typeof draft.plannerStatus.text === "string") {
+        plannerStatus.textContent = draft.plannerStatus.text;
+        plannerStatus.className = draft.plannerStatus.className || "form-status";
+    }
+    if (draft.checklistStatus && typeof draft.checklistStatus.text === "string") {
+        checklistStatus.textContent = draft.checklistStatus.text;
+        checklistStatus.className = draft.checklistStatus.className || "form-status";
+    }
+}
+
+document.querySelector("#planner-start").addEventListener("click", () => {
+    showPlannerStep(2);
+    persistPlannerDraft();
+});
 document.querySelector("#planner-to-start").addEventListener("click", () => {
     clearPlannerErrors();
     showPlannerStep(1);
+    persistPlannerDraft();
 });
 document.querySelector("#planner-to-confirm").addEventListener("click", handlePlannerConfirm);
 document.querySelector("#planner-edit").addEventListener("click", () => {
     clearPlannerErrors();
     showPlannerStep(2);
+    persistPlannerDraft();
 });
 document.querySelector("#planner-open-checklist").addEventListener("click", openChecklist);
-document.querySelector("#checklist-back").addEventListener("click", () => showPlannerStep(4));
+document.querySelector("#checklist-back").addEventListener("click", () => {
+    showPlannerStep(4);
+    persistPlannerDraft();
+});
 document.querySelector("#checklist-complete").addEventListener("click", completeChecklist);
 document.querySelector("#planner-restart").addEventListener("click", restartPlanner);
 document.querySelector("#planner-restart-from-checklist").addEventListener("click", restartPlanner);
-checklistItems.forEach((item) => item.addEventListener("change", updateChecklist));
+checklistItems.forEach((item) => item.addEventListener("change", () => {
+    updateChecklist();
+    persistPlannerDraft();
+}));
 plannerForm.addEventListener("submit", handlePlannerSubmit);
-plannerForm.addEventListener("input", clearPlannerErrors);
-plannerForm.addEventListener("change", clearPlannerErrors);
+plannerForm.addEventListener("input", () => {
+    clearPlannerErrors();
+    persistPlannerDraft();
+});
+plannerForm.addEventListener("change", () => {
+    clearPlannerErrors();
+    persistPlannerDraft();
+});
+savedProjectFilter.addEventListener("change", renderSavedProjects);
 
 tabButtons.forEach((button, index) => {
     button.addEventListener("click", () => selectTab(button));
@@ -512,3 +742,5 @@ mobileMenu.addEventListener("change", () => setMenuOpen(false));
 setMenuOpen(false);
 filterFeatures("all");
 updateCurrentNav();
+restorePlannerDraft();
+renderSavedProjects();

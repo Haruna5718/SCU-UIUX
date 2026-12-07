@@ -872,6 +872,72 @@ form[hidden] {
     margin-top: 10px;
 }
 
+.saved-projects {
+    margin-top: 24px;
+    padding: 24px;
+    background: #f3f6f8;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.saved-projects h3 {
+    margin: 0 0 8px;
+}
+
+.saved-projects > p {
+    margin-top: 0;
+}
+
+.saved-project-controls {
+    display: grid;
+    grid-template-columns: minmax(150px, 1fr) minmax(180px, 2fr) minmax(190px, 2fr);
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.saved-project-controls p {
+    margin: 0;
+    color: var(--muted);
+    font-weight: 650;
+}
+
+.saved-project-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.saved-project-list li {
+    min-width: 0;
+    padding: 16px;
+    background: #ffffff;
+    border: 1px solid #d8e1e8;
+    border-radius: 7px;
+}
+
+.saved-project-list h4 {
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+}
+
+.saved-project-list p {
+    margin: 5px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.saved-project-empty {
+    margin: 0;
+    padding: 14px;
+    color: #465663;
+    background: #ffffff;
+    border: 1px dashed #b9c7d1;
+    border-radius: 6px;
+}
+
 label {
     color: #2f3d49;
     font-size: 14px;
@@ -1140,6 +1206,11 @@ footer small {
     .checklist-progress {
         grid-template-columns: 1fr;
         gap: 5px;
+    }
+
+    .saved-project-controls,
+    .saved-project-list {
+        grid-template-columns: 1fr;
     }
 
     .flow-panel {
