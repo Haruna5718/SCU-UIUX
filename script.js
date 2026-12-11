@@ -352,7 +352,7 @@ function showPlannerStep(step) {
         }
     });
 
-    panels[step].querySelector("[data-planner-heading]").focus();
+    (step === 2 ? plannerName : panels[step].querySelector("[data-planner-heading]")).focus();
 }
 
 function getPlannerValues() {
