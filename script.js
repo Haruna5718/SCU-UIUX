@@ -104,6 +104,19 @@ function updateCurrentNav(restorePosition = false) {
     }
 }
 
+function updateCurrentNavFromScroll() {
+    const scrollPosition = window.scrollY + window.innerHeight * 0.3;
+    let currentSection = navSections[0];
+
+    navSections.forEach((section) => {
+        if (section.getBoundingClientRect().top + window.scrollY <= scrollPosition) {
+            currentSection = section;
+        }
+    });
+
+    setCurrentNav(currentSection.id);
+}
+
 function restoreCurrentNav() {
     requestAnimationFrame(() => updateCurrentNav(true));
 }
@@ -738,6 +751,7 @@ document.querySelectorAll("dialog").forEach((dialog) => {
 window.addEventListener("hashchange", () => updateCurrentNav());
 window.addEventListener("popstate", restoreCurrentNav);
 window.addEventListener("load", restoreCurrentNav);
+window.addEventListener("scroll", updateCurrentNavFromScroll, { passive: true });
 mobileMenu.addEventListener("change", () => setMenuOpen(false));
 
 setMenuOpen(false);
